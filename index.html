@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>غزل - الصاحبة الجدعة</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: #fff5f7;
+            overflow-x: hidden;
+            margin: 0;
+        }
+        .page {
+            display: none;
+            min-height: 100vh;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+        }
+        .page.active {
+            display: flex;
+            animation: fadeIn 0.8s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .btn-custom {
+            background: #ff4d6d;
+            color: white;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(255, 77, 109, 0.3);
+            cursor: pointer;
+            border: none;
+            font-size: 1.2rem;
+            margin-top: 20px;
+        }
+        .btn-custom:hover {
+            transform: scale(1.05);
+            background: #ff758f;
+        }
+        .feature-card {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            margin: 10px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            width: 250px;
+            transition: 0.3s;
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+        #canvas-container {
+            width: 100%;
+            height: 400px;
+            position: relative;
+        }
+        .floating-heart {
+            color: #ff4d6d;
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- الصفحة الأولى -->
+    <section id="page1" class="page active">
+        <h1 class="text-5xl md:text-7xl font-black text-pink-600 mb-6">موقع مخصوص لغزل ✨</h1>
+        <p class="text-xl md:text-2xl text-gray-700 mb-8 max-w-2xl">
+            الموقع ده معمول مخصوص عشان أقول إنك من أجدع وألطف الناس اللي عرفتها.
+        </p>
+        <button onclick="nextPage(2)" class="btn-custom">اضغطي يا غزل</button>
+    </section>
+
+    <!-- الصفحة الثانية -->
+    <section id="page2" class="page">
+        <div class="max-w-3xl bg-white p-10 rounded-[40px] shadow-xl border-4 border-pink-100">
+            <h2 class="text-3xl font-bold text-pink-500 mb-6">يا غزل،</h2>
+            <p class="text-xl text-gray-600 leading-relaxed mb-6">
+                يمكن إحنا صحاب بس وجودك في حياتي حاجة حلوة بجد.<br>
+                ضحكتك وطريقتك بتخلي اليوم أحسن.<br>
+                الموقع الصغير ده معمول عشان أقولك إنك شخصية مميزة وصاحبة جدعة.
+            </p>
+            
+            <h3 class="text-2xl font-bold text-gray-800 mt-10 mb-6">مميزات غزل 🌟</h3>
+            <div class="flex flex-wrap justify-center">
+                <div class="feature-card">
+                    <span class="text-4xl">😂</span>
+                    <h4 class="font-bold text-lg mt-2">دمها خفيف</h4>
+                </div>
+                <div class="feature-card">
+                    <span class="text-4xl">💪</span>
+                    <h4 class="font-bold text-lg mt-2">جدعة</h4>
+                </div>
+                <div class="feature-card">
+                    <span class="text-4xl">🧠</span>
+                    <h4 class="font-bold text-lg mt-2">بتفهم بسرعة</h4>
+                </div>
+            </div>
+            
+            <button onclick="nextPage(3)" class="btn-custom mt-10">اضغطي لو حابة تعرفي رأيي فيكي</button>
+        </div>
+    </section>
+
+    <!-- الصفحة الثالثة (المفاجأة والقلب 3D) -->
+    <section id="page3" class="page">
+        <div id="opinion-box" class="mb-10">
+            <h2 class="text-4xl font-black text-pink-600 animate-bounce">صاحبة جامدة الصراحة 😌</h2>
+        </div>
+        
+        <div class="text-gray-500 mb-2">شوف القلب ده معمول من كلمة "Friend" عشانك</div>
+        <div id="canvas-container"></div>
+        
+        <p class="mt-8 text-pink-400 font-bold">كل "Friend" في القلب ده بتعبر عن جدعنتك!</p>
+        <button onclick="location.reload()" class="text-sm text-gray-400 mt-10 underline">إعادة البداية</button>
+    </section>
+
+    <script>
+        function nextPage(num) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page' + num).classList.add('active');
+            
+            if(num === 3) {
+                init3DHeart();
+            }
+        }
+
+        function init3DHeart() {
+            const container = document.getElementById('canvas-container');
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            container.appendChild(renderer.domElement);
+
+            // إضاءة
+            const light = new THREE.PointLight(0xff4d6d, 1, 100);
+            light.position.set(10, 10, 10);
+            scene.add(light);
+            scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+
+            // إنشاء مجموعة للكلمات التي ستشكل القلب
+            const heartGroup = new THREE.Group();
+            
+            // معادلة رسم القلب
+            // x = 16 sin^3(t)
+            // y = 13 cos(t) - 5 cos(2t) - 2 cos(3t) - cos(4t)
+            
+            const wordsCount = 100;
+            for (let i = 0; i < wordsCount; i++) {
+                const t = (i / wordsCount) * Math.PI * 2;
+                const x = 16 * Math.pow(Math.sin(t), 3);
+                const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+                
+                // استخدام Canvas لإنشاء نص "Friend" كخامة (Texture)
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                canvas.width = 128;
+                canvas.height = 64;
+                ctx.fillStyle = '#ff4d6d';
+                ctx.font = 'Bold 30px Tajawal';
+                ctx.fillText('Friend', 10, 40);
+                
+                const texture = new THREE.CanvasTexture(canvas);
+                const material = new THREE.SpriteMaterial({ map: texture });
+                const sprite = new THREE.Sprite(material);
+                
+                sprite.position.set(x * 0.5, y * 0.5, (Math.random() - 0.5) * 5);
+                sprite.scale.set(3, 1.5, 1);
+                heartGroup.add(sprite);
+            }
+
+            scene.add(heartGroup);
+            camera.position.z = 25;
+
+            // تحريك القلب
+            function animate() {
+                requestAnimationFrame(animate);
+                heartGroup.rotation.y += 0.01;
+                heartGroup.rotation.z += 0.005;
+                
+                // نبض القلب
+                const scale = 1 + Math.sin(Date.now() * 0.002) * 0.1;
+                heartGroup.scale.set(scale, scale, scale);
+                
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            // التعامل مع تغيير حجم الشاشة
+            window.addEventListener('resize', () => {
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+        }
+    </script>
+</body>
+</html>
